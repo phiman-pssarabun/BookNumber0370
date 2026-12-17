@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ระบบขอเลขบันทึกข้อความ - โรงเรียนพิมานพิทยาสรรค์</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+    :root { 
+        --primary: #1a5276; 
+        --accent: #2980b9; 
+        --bg: #f1f5f9; 
+        --main-gradient: linear-gradient(135deg, #1a5276, #2980b9);
+    }
+    
+    body { 
+        font-family: 'Prompt', sans-serif; 
+        background-color: var(--bg); 
+        color: #2c3e50; 
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        margin: 0; padding: 0;
+    }
+
+    /* --- App Header: ล็อกมาตรฐานเดียวกับระบบสืบค้น --- */
+    .app-header {
+        background: #ffffff;
+        text-align: center;
+        border-bottom: 4px solid var(--primary);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        flex-shrink: 0;
+    }
+
+    /* สไตล์สำหรับมือถือ (จอเล็กกว่า 768px) */
+    @media (max-width: 767px) {
+        .app-header { padding: 8px 8px 6px 8px; }
+        .school-logo { height: 40px; margin-bottom: 2px; }
+        .app-title { 
+            font-size: 1.2rem !important; 
+            line-height: 1.1; 
+            color: var(--primary); 
+            font-weight: 700; 
+            margin: 0; 
+            white-space: nowrap; 
+        }
+        .app-subtitle { 
+            font-size: 0.75rem !important; 
+            margin-top: 2px; 
+            margin-bottom: 4px; 
+            font-weight: 600; 
+            color: #475569; 
+            white-space: nowrap; 
+        }
+        .main-container {
+            padding-left: 8px !important;
+            padding-right: 8px !important;
+            padding-bottom: 4px !important;
+        }
+        .dash-card {
+            border-radius: 16px !important;
+            margin: 10px 0 10px 0 !important;
+        }
+        .dash-card .card-body {
+            padding: 8px 6px !important;
+        }
+        .dash-item {
+            padding: 4px 2px !important;
+        }
+        .dash-icon {
+            font-size: 1.25rem !important;
+            margin-bottom: 2px !important;
+        }
+        .dash-number {
+            font-size: 1.05rem !important;
+        }
+        .form-card {
+            border-radius: 16px !important;
+            margin: 0 0 8px 0 !important;
+        }
+        .form-card .card-body {
+            padding: 14px 12px !important;
+        }
+        footer {
+            padding: 8px 8px 12px 8px !important;
+        }
+    }
+
+    /* สไตล์สำหรับแท็บเล็ตและคอมพิวเตอร์ */
+    @media (min-width: 768px) and (max-width: 1023px) {
+        .app-header { padding: 10px 16px 8px 16px; }
+        .school-logo { height: 48px; margin-bottom: 4px; }
+        .app-title { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin: 0; }
+        .app-subtitle { font-size: 0.88rem; margin-top: 2px; margin-bottom: 4px; color: #475569; }
+    }
+
+    @media (min-width: 1024px) {
+        .app-header { padding: 10px 20px 8px 20px; } 
+        .school-logo { height: 55px; margin-bottom: 5px; }
+        .app-title { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin: 0; }
+        .app-subtitle { font-size: 0.95rem; margin-top: 2px; margin-bottom: 4px; color: #475569; }
+    }
+
+    .user-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #e0f2fe;
+        color: var(--primary);
+        padding: 2px 12px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    /* --- Dashboard UI --- */
+    .dash-card { border: none; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); background: white; margin: 16px 15px 14px 15px; }
+    .dashboard-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .dash-item { text-align: center; padding: 10px; border-right: 1px solid #eee; }
+    .dash-item:last-child { border-right: none; }
+    .dash-icon { font-size: 1.5rem; display: block; margin-bottom: 5px; }
+    .dash-number { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+    .dash-label { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; }
+
+    /* --- Form Design --- */
+    .max-width-container { max-width: 1200px; margin: 0 auto; width: 100%; }
+    .form-card { border: none; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); background: white; overflow: hidden; margin: 0 15px 12px 15px; }
+    .card-header-custom { background: var(--main-gradient); color: white; padding: 15px; font-weight: 600; text-align: center; }
+    .form-control, .form-select { border-radius: 12px; padding: 12px; border: 2px solid #f1f5f9; background: #f8fafc; }
+    .form-control:focus { border-color: var(--accent); box-shadow: none; background: #fff; }
+    label { font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; color: #475569; display: block; text-align: left; }
+
+    .btn-submit-book { background: #15803d; border: none; border-radius: 12px; padding: 12px; color: white; font-weight: 600; transition: 0.3s; }
+    .btn-submit-book:hover:not(:disabled) { background: #166534; transform: translateY(-2px); color: white; }
+    .btn-submit-book:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* --- Modal --- */
+    .modal-content { border-radius: 25px; border: none; }
+    
+    footer { padding: 10px 15px 16px 15px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+<header class="app-header">
+    <img src="https://raw.githubusercontent.com/joodami/school-assets/main/logo.png" alt="Logo" class="school-logo">
+    <h1 class="app-title">PS-Sarabun</h1>
+    <p class="app-subtitle">ระบบขอเลขบันทึกข้อความ ปีพุทธศักราช 2570</p>
+    <div id="userBadge" class="user-badge">
+        <i class="bi bi-person-check-fill"></i>
+        <span id="displayUserName">กำลังตรวจสอบผู้ใช้งาน...</span>
+    </div>
+</header>
+
+<div class="container max-width-container main-container">
+    <div class="card dash-card">
+        <div class="card-body">
+            <div class="dashboard-row">
+                <div class="dash-item">
+                    <span class="dash-icon">📊</span>
+                    <div class="dash-number" id="dash-total">0</div>
+                    <div class="dash-label">ทั้งหมด</div>
+                </div>
+                <div class="dash-item">
+                    <span class="dash-icon">📅</span>
+                    <div class="dash-number" id="dash-today">0</div>
+                    <div class="dash-label">วันนี้</div>
+                </div>
+                <div class="dash-item">
+                    <span class="dash-icon">👤</span>
+                    <div class="dash-number" id="dash-online">0</div>
+                    <div class="dash-label">ออนไลน์</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="userform" class="form-card">
+        <div class="card-header-custom">แบบฟอร์มบันทึกข้อมูลขอเลขบันทึกข้อความ</div>
+        <div class="card-body p-4">
+            <div class="row g-3 text-start">
+                <div class="col-md-4">
+                    <label>วันที่</label>
+                    <input type="date" id="birthday" class="form-control">
+                </div>
+                <div class="col-md-8">
+                    <label>ผู้บันทึก</label>
+                    <input id="user" class="form-control bg-light" disabled>
+                </div>
+                <div class="col-12">
+                    <label>เรื่อง</label>
+                    <textarea id="detail" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12">
+                    <label>ผู้ปฏิบัติ</label>
+                    <textarea id="department" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12 mt-4 text-center">
+                    <button class="btn btn-submit-book w-100 py-3" id="btn-submit" onclick="submitData()">
+                        <i class="bi bi-file-earmark-check me-2"></i> รับเลขบันทึกข้อความ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div>© 2570 ระบบขอเลขบันทึกข้อความ | โรงเรียนพิมานพิทยาสรรค์</div>
+    </footer>
+</div>
+
+<div class="modal fade" id="resultModal" data-bs-backdrop="static" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-4 text-center">
+            <div id="modal-loading">
+                <div class="spinner-grow text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
+                <h5>กำลังประมวลผล...</h5>
+                <p class="text-muted">โปรดรอสักครู่ ระบบกำลังออกเลขบันทึกข้อความ</p>
+            </div>
+            <div id="modal-success" class="d-none">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                <h4 class="fw-bold mt-2">ออกเลขสำเร็จ!</h4>
+                <div class="alert alert-primary my-3 py-3 fs-5 fw-bold" id="show-bookno"></div>
+                <button class="btn btn-primary w-100 py-2 rounded-3" onclick="resetForm()">ตกลง</button>
+            </div>
+            <div id="modal-error" class="d-none">
+                <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 4rem;"></i>
+                <h5 id="error-title" class="mt-2">เกิดข้อผิดพลาด</h5>
+                <p id="error-msg"></p>
+                <button class="btn btn-secondary w-100" id="btn-close-error" onclick="closeErrorModal()">ปิดและลองใหม่</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbweU-OinhVt46CNOZdHieyFKnkTqaCk_xtADt1N2CsutKlVYU7TMU7eASXSNrxH1jZK/exec";
+    const STORAGE_PHONE = "ps_sarabun_user_phone";
+    const STORAGE_NAME = "ps_sarabun_user_name";
+
+    const resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+    const userEl = document.getElementById("user");
+    const displayUserName = document.getElementById("displayUserName");
+    const birthdayEl = document.getElementById("birthday");
+    const detailEl = document.getElementById("detail");
+    const departmentEl = document.getElementById("department");
+    const submitBtn = document.getElementById("btn-submit");
+    const SUBMIT_BTN_HTML = submitBtn.innerHTML;
+
+    let isSubmitting = false;
+
+    async function post(data) {
+        const response = await fetch(GAS_URL, { method: "POST", body: new URLSearchParams(data) });
+        return response.json();
+    }
+
+    function getLoggedInUser() {
+        const savedPhone = localStorage.getItem(STORAGE_PHONE);
+        const savedName = (localStorage.getItem(STORAGE_NAME) || "").trim();
+        if (savedPhone && savedName) return savedName;
+        return "";
+    }
+
+    function setSubmitLock(locked) {
+        isSubmitting = locked;
+        const hasUser = Boolean(getLoggedInUser());
+        submitBtn.disabled = locked || !hasUser;
+        if (locked) {
+            submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span> กำลังบันทึก...`;
+        } else {
+            submitBtn.innerHTML = SUBMIT_BTN_HTML;
+        }
+    }
+
+    function initCurrentUser() {
+        const currentUser = getLoggedInUser();
+        if (currentUser) {
+            userEl.value = currentUser;
+            displayUserName.innerText = currentUser;
+            setSubmitLock(false);
+            post({ action: "addOnline", name: currentUser }).then(() => loadDashboard());
+        } else {
+            userEl.value = "";
+            displayUserName.innerText = "ยังไม่ได้เข้าสู่ระบบ (กรุณาเข้าสู่ระบบที่หน้าแรก)";
+            setSubmitLock(false);
+        }
+    }
+
+    function resetForm() {
+        resultModal.hide();
+        detailEl.value = "";
+        departmentEl.value = "";
+        birthdayEl.valueAsDate = new Date();
+
+        const currentUser = getLoggedInUser();
+        if (currentUser) {
+            userEl.value = currentUser;
+            setSubmitLock(false);
+            post({ action: "addOnline", name: currentUser }).then(() => loadDashboard());
+        }
+    }
+
+    function closeErrorModal() {
+        resultModal.hide();
+        const currentUser = getLoggedInUser();
+        if (currentUser) {
+            setSubmitLock(false);
+            post({ action: "addOnline", name: currentUser }).then(() => loadDashboard());
+        }
+    }
+
+    function showSessionError(title, msg) {
+        setSubmitLock(false);
+        document.getElementById("modal-loading").classList.add("d-none");
+        document.getElementById("modal-success").classList.add("d-none");
+        document.getElementById("modal-error").classList.remove("d-none");
+        document.getElementById("error-title").innerText = title;
+        document.getElementById("error-msg").innerText = msg;
+    }
+
+    function submitData() {
+        if (isSubmitting) return;
+
+        const user = getLoggedInUser();
+        if (!user) {
+            return Swal.fire("ยังไม่ได้เข้าสู่ระบบ", "กรุณาเข้าสู่ระบบด้วยหมายเลขโทรศัพท์ที่หน้าแรกก่อนใช้งานค่ะ", "warning");
+        }
+        userEl.value = user;
+
+        if (!birthdayEl.value || !detailEl.value || !departmentEl.value) {
+            return Swal.fire("ข้อมูลไม่ครบ", "กรุณากรอกข้อมูลให้ครบถ้วนค่ะ", "warning");
+        }
+
+        setSubmitLock(true);
+        resultModal.show();
+        document.getElementById("modal-loading").classList.remove("d-none");
+        document.getElementById("modal-success").classList.add("d-none");
+        document.getElementById("modal-error").classList.add("d-none");
+
+        post({ action: "checkOnline", name: user }).then(res => {
+            if (res.expired) {
+                showSessionError("⏰ ใช้เวลาเกิน 5 นาที", "เกิน 5 นาที กรุณาปิดหน้าต่างนี้เพื่อต่ออายุคิวใหม่ค่ะ");
+                return;
+            }
+
+            post({
+                action: "addRecord",
+                birthday: birthdayEl.value,
+                detail: detailEl.value,
+                department: departmentEl.value,
+                user: user
+            }).then(res => {
+                document.getElementById("modal-loading").classList.add("d-none");
+                if (res.error === "expired") {
+                    showSessionError("⏰ หมดเวลาใช้งาน", "เกิน 5 นาที กรุณาปิดหน้าต่างนี้เพื่อต่ออายุคิวใหม่ค่ะ");
+                } else if (res.error === "unauthorized") {
+                    showSessionError("เกิดข้อผิดพลาด", "ไม่พบข้อมูลผู้ใช้งาน กรุณาเข้าสู่ระบบที่หน้าแรก");
+                } else if (res.error === "queue") {
+                    showSessionError("⚠️ ระบบไม่ว่าง", "จำกัดผู้ใช้งานครั้งละ 1 คน กรุณารอสักครู่");
+                } else {
+                    document.getElementById("modal-success").classList.remove("d-none");
+                    document.getElementById("show-bookno").innerText = `เลขบันทึกข้อความ = ${res.bookno}`;
+                    loadDashboard();
+                }
+            }).catch(() => {
+                showSessionError("เกิดข้อผิดพลาด", "ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่อีกครั้งค่ะ");
+            });
+        }).catch(() => {
+            showSessionError("เกิดข้อผิดพลาด", "ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่อีกครั้งค่ะ");
+        });
+    }
+
+    function loadDashboard() {
+        post({ action: "dashboard" }).then(d => {
+            if (typeof d.total !== "undefined") {
+                document.getElementById("dash-total").innerText = d.total;
+                document.getElementById("dash-today").innerText = d.today;
+                document.getElementById("dash-online").innerText = d.online;
+            }
+        });
+    }
+
+    function checkSession() {
+        const userName = getLoggedInUser();
+        if (!userName || document.querySelector(".modal.show")) return;
+        post({ action: "checkOnline", name: userName }).then(res => {
+            if (res.expired) {
+                resultModal.show();
+                showSessionError("⏰ หมดเวลาใช้งาน", "เกิน 5 นาที กรุณาปิดหน้าต่างนี้เพื่อต่ออายุคิวใหม่ค่ะ");
+            }
+        });
+    }
+
+    function clearOnlineOnExit() {
+        const userName = userEl.value || getLoggedInUser();
+        if (!userName) return;
+        const payload = new URLSearchParams({ action: "deleteOnline", name: userName });
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon(GAS_URL, payload);
+        } else {
+            fetch(GAS_URL, { method: "POST", body: payload, keepalive: true }).catch(() => {});
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        birthdayEl.valueAsDate = new Date();
+        initCurrentUser();
+        loadDashboard();
+        setInterval(loadDashboard, 30000);
+        setInterval(checkSession, 10000);
+    });
+
+    window.addEventListener("beforeunload", clearOnlineOnExit);
+    window.addEventListener("pagehide", clearOnlineOnExit);
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+            clearOnlineOnExit();
+        }
+    });
+</script>
+</body>
+</html>
